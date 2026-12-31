@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b2b">
+  <title>БЕРКАТ — заявка на продукты</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:#f3f5f1;color:#1d2b22;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .wrap{max-width:620px;margin:0 auto;padding:28px 18px 48px}.brand{background:#173b2b;color:#fff;border-radius:22px;padding:25px 22px;margin-bottom:20px}
+    h1{margin:0;font-size:32px;letter-spacing:2px}.brand p{margin:8px 0 0;color:#dce9df}
+    form{background:#fff;padding:22px;border-radius:22px;box-shadow:0 8px 30px #173b2b12}
+    label{display:block;font-weight:650;margin:17px 0 8px}label:first-child{margin-top:0}
+    textarea{width:100%;border:1px solid #d5ded6;border-radius:12px;padding:13px;font:inherit;font-size:16px;resize:vertical;background:#fcfdfb}
+    textarea:focus{outline:2px solid #9bb9a4;border-color:#557b61}
+    button{width:100%;border:0;border-radius:13px;background:#173b2b;color:#fff;padding:15px;font-size:17px;font-weight:700;margin-top:20px}
+    button:disabled{opacity:.6}#status{margin:14px 0 0;font-size:14px;line-height:1.4}.hint{color:#6b776e;font-size:13px;margin-top:7px}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand"><h1>БЕРКАТ</h1><p>Заявка на продукты</p></header>
+    <form id="orderForm">
+      <label for="products">Список продуктов и количество *</label>
+      <textarea id="products" rows="6" required placeholder="Например:&#10;Молоко 3 л — 5 шт.&#10;Сахар — 2 кг&#10;Кофе — 1 упаковка"></textarea>
+      <div class="hint">Укажите каждый продукт и нужное количество.</div>
+      <label for="address">Адрес доставки</label>
+      <textarea id="address" rows="2" placeholder="Укажите адрес доставки"></textarea>
+      <label for="comment">Комментарий</label>
+      <textarea id="comment" rows="3" placeholder="Дополнительная информация"></textarea>
+      <button id="submitBtn" type="submit">Отправить заявку</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById("orderForm");
+    const button = document.getElementById("submitBtn");
+    const statusEl = document.getElementById("status");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      statusEl.textContent = "Отправляем заявку…";
+      try {
+        const response = await fetch("/api/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            products: document.getElementById("products").value,
+            address: document.getElementById("address").value,
+            comment: document.getElementById("comment").value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Не удалось отправить заявку.");
+        statusEl.textContent = "✓ Заявка отправлена в Telegram!";
+        form.reset();
+      } catch (error) {
+        statusEl.textContent = error.message || "Ошибка отправки. Попробуйте ещё раз.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
